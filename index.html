@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c1421">
+<title>STOCK OS</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f5f7fa;--card:#fff;--field:#f8fafc;--text:#182437;--muted:#718096;--line:#dce3ec;--accent:#315eaa;--soft:#eaf1fc;--warn:#a34c15;--warnbg:#fff1e5;--danger:#b53b42}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c1421;--card:#152031;--field:#101b2b;--text:#eef4ff;--muted:#a9b8cc;--line:#2b3a50;--accent:#87aeff;--soft:#1e3150;--warn:#ffc186;--warnbg:#39291d;--danger:#ff9da1}
+body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:600px;margin:auto;padding:18px 14px 32px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:14px}
+h1{font-size:30px;letter-spacing:1.5px;line-height:1.15;margin:0}
+.subtitle{font-size:13px;color:var(--muted);margin:5px 0 0}.version{font-size:11px;color:var(--muted);margin:5px 0 0}
+.switches{display:flex;gap:6px;flex-shrink:0}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:10px;padding:10px 11px;font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+.pill{border-radius:999px;font-size:12px;padding:8px 10px;white-space:nowrap}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+nav button{font-size:13px;padding:10px 3px;min-height:40px}
+nav button.active,.primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+:root:not([data-theme=dark]) nav button.active,:root:not([data-theme=dark]) .primary{color:white}
+.card,section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin:0 0 10px}
+h2{font-size:18px;margin:0 0 9px}h3{font-size:17px;margin:0;overflow-wrap:anywhere}
+label{display:block;font-size:12px;font-weight:650;line-height:1.2;margin:0 0 4px}
+input,select,textarea{width:100%;min-width:0;min-height:44px;display:block;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);padding:8px;font-size:16px}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+textarea{height:44px;resize:vertical}textarea:focus{min-height:80px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.field{min-width:0;margin-bottom:6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.formhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.formhead h2{margin:0}.formhead button{min-height:44px;font-size:14px}
+.formhead>div{display:flex;gap:6px}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--line);padding:10px 4px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:24px;font-variant-numeric:tabular-nums}.stat span{font-size:11px;color:var(--muted)}
+.amount{font-size:26px;font-weight:750;margin:5px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.muted{color:var(--muted);font-size:13px;line-height:1.5;overflow-wrap:anywhere;margin:5px 0}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0}
+.tag{padding:4px 7px;border-radius:999px;background:var(--soft);color:var(--accent);font-size:11px;font-weight:650}
+.tag.warn{background:var(--warnbg);color:var(--warn)}.tag.bad{background:var(--warnbg);color:var(--danger)}
+.actions{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}.actions button{flex:1;min-width:64px;font-size:13px;min-height:40px}
+.danger{color:var(--danger)}.empty{text-align:center;color:var(--muted);padding:24px 8px;font-size:14px}
+.notice{padding:9px 12px;background:var(--soft);color:var(--accent);border-radius:10px;font-size:13px;margin-bottom:10px}
+.notice.error{background:var(--warnbg);color:var(--danger)}
+.date{position:relative;display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--field);min-height:44px;overflow:hidden}
+.date-main{position:relative;flex:1;min-width:0;min-height:42px;display:flex;align-items:center}
+.dateface{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 7px;gap:4px;pointer-events:none;font-size:13px;white-space:nowrap}
+.dateface svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;flex-shrink:0}
+.date-main input{position:absolute;inset:0;opacity:0;min-height:0;height:100%;padding:0;margin:0;cursor:pointer}
+.date-main input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}
+.date button{width:30px;height:42px;padding:0;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;color:var(--muted)}
+.date:focus-within{outline:2px solid var(--accent)}
+dialog{width:min(92vw,430px);max-height:88vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:15px}
+dialog::backdrop{background:#0008}
+.lot,.entry{border-top:1px solid var(--line);padding:10px 0}.lot:first-of-type{border-top:0}
+footer{text-align:center;font-size:12px;line-height:1.5;color:var(--muted);margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:360px){main{padding:12px 10px 25px}h1{font-size:27px}.pill{padding:7px 8px}.card,section{padding:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>STOCK OS</h1><p class="subtitle" data-t="subtitle"></p><p class="version">v1.0.0</p></div><div class="switches"><button id="lang" class="pill" type="button"></button><button id="theme" class="pill" type="button"></button></div></header>
+<nav aria-label="Navigation"><button data-tab="inventory" data-t="inventory"></button><button data-tab="add" data-t="add"></button><button data-tab="shopping" data-t="shopping"></button><button data-tab="settings" data-t="settings"></button></nav>
+<div id="notice" class="notice" role="status" hidden></div><div id="storageError" class="notice error" role="alert" hidden></div>
+<div id="inventory" class="page">
+<div id="summary" class="summary"></div>
+<section>
+<div class="field"><input id="search" type="search" data-ph="search" aria-label="Search"></div>
+<div class="grid"><div class="field"><label for="filter" data-t="filter"></label><select id="filter"></select></div><div class="field"><label for="sort" data-t="sort"></label><select id="sort"></select></div></div>
+</section>
+<div id="list"></div>
+</div>
+<div id="add" class="page" hidden>
+<section><form id="itemForm">
+<div class="formhead"><h2 id="formTitle"></h2><div><button id="saveItem" class="primary" type="submit"></button><button id="cancelEdit" type="button" data-t="cancel" hidden></button></div></div>
+<div class="field"><label for="name" data-t="name" data-required></label><input id="name" required maxlength="100" data-ph="namePh"></div>
+<div class="grid">
+<div class="field" id="qtyWrap"><label for="qty" data-t="qty" data-required></label><input id="qty" required inputmode="decimal" data-ph="qtyPh" value="1"></div>
+<div class="field"><label for="unit" data-t="unit" data-required></label><select id="unit"></select></div>
+</div>
+<div id="customWrap" class="field" hidden><label for="customUnit" data-t="customUnit" data-required></label><input id="customUnit" maxlength="24" data-ph="unitPh"></div>
+<div class="grid"><div class="field"><label for="category" data-t="category" data-required></label><select id="category"></select></div><div class="field"><label for="place" data-t="place" data-optional></label><input id="place" maxlength="80" data-ph="placePh"></div></div>
+<div class="grid" id="expiryWrap"><div class="field"><label for="kind" data-t="kind" data-optional></label><select id="kind"></select></div><div class="field"><label for="expiry" data-t="expiry" data-optional></label><div class="date" data-date="expiry"></div></div></div>
+<div class="grid"><div class="field"><label for="minimum" data-t="minimum" data-optional></label><input id="minimum" inputmode="decimal" data-ph="minPh"></div><div class="field"><label for="memo" data-t="memo" data-optional></label><textarea id="memo" maxlength="500" data-ph="memoPh"></textarea></div></div>
+</form></section>
+</div>
+<div id="shopping" class="page" hidden><section><h2 data-t="shopping"></h2><p class="muted" data-t="shoppingHint"></p></section><div id="shoppingList"></div></div>
+<div id="settings" class="page" hidden>
+<section><h2 data-t="backup"></h2><p class="muted" data-t="privacy"></p><div class="actions"><button id="export" type="button" data-t="export"></button><button id="import" type="button" data-t="import"></button></div><input id="file" type="file" accept="application/json,.json" hidden></section>
+<section><h2 data-t="about"></h2><p class="muted" data-t="safety"></p></section>
+<section><h2 data-t="history"></h2><div id="recent"></div></section>
+</div>
+<footer><div>100 Days of Building</div><div>Build. Learn. Repeat.</div></footer>
+</main>
+<dialog id="detail"><div id="detailContent"></div><button type="button" data-close="detail" data-t="close" style="width:100%;margin-top:10px"></button></dialog>
+<dialog id="operation"><form id="opForm">
+<div class="formhead"><h2 id="opTitle"></h2><button class="primary" type="submit" id="opSave" data-t="save"></button></div>
+<p class="muted" id="opName"></p>
+<div class="field" id="lotSelectWrap" hidden><label for="lotSelect" data-t="lot" data-required></label><select id="lotSelect"></select></div>
+<div class="field"><label for="opQty" data-t="qty" data-required></label><input id="opQty" required inputmode="decimal" data-ph="qtyPh"></div>
+<div class="grid" id="opExpiryWrap" hidden><div class="field"><label for="opKind" data-t="kind" data-optional></label><select id="opKind"></select></div><div class="field"><label for="opExpiry" data-t="expiry" data-optional></label><div class="date" data-date="opExpiry"></div></div></div>
+<p class="muted" id="opHint"></p><button type="button" data-close="operation" data-t="cancel" style="width:100%"></button>
+</form></dialog>
+<script>
+"use strict";
+const KEY="stock-os-v1", MAX=99999999, $=id=>document.getElementById(id);
+const D={
+subtitle:["記録する。使う。補充する。","Track. Use. Restock."],inventory:["在庫","Inventory"],add:["登録","Add"],shopping:["買い物","Shopping"],settings:["設定","Settings"],newItem:["新規登録","New item"],editItem:["品目を編集","Edit item"],register:["登録する","Add item"],save:["保存する","Save"],cancel:["キャンセル","Cancel"],close:["閉じる","Close"],name:["品名","Name"],qty:["数量","Quantity"],unit:["単位","Unit"],category:["カテゴリー","Category"],place:["保管場所","Location"],kind:["期限種別","Expiry type"],expiry:["期限日","Expiry date"],minimum:["最低在庫数","Low-stock threshold"],memo:["メモ","Note"],customUnit:["単位名","Custom unit"],namePh:["例：豆腐","e.g. Tofu"],qtyPh:["例：1,000","e.g. 1,000"],minPh:["例：1","e.g. 1"],unitPh:["例：缶","e.g. cans"],placePh:["例：冷蔵庫","e.g. Refrigerator"],memoPh:["メモを入力","Enter a note"],required:["（必須）"," (required)"],optional:["（任意）"," (optional)"],datePh:["日付を選択","Select date"],clearDate:["日付を解除","Clear date"],none:["未設定","Not set"],select:["選択してください","Select an option"],food:["食品","Food"],daily:["日用品","Household"],other:["その他","Other"],best:["賞味期限","Best before"],useby:["消費期限","Use by"],otherDate:["その他の期限","Other expiry"],piece:["個","pcs"],pack:["パック","packs"],bag:["袋","bags"],bottle:["本","bottles"],box:["箱","boxes"],can:["缶","cans"],g:["g","g"],kg:["kg","kg"],ml:["ml","ml"],l:["L","L"],search:["検索","Search"],filter:["表示","Filter"],sort:["並び替え","Sort by"],all:["すべて","All"],attention:["要対応","Needs attention"],soon:["期限間近","Expiring soon"],expired:["期限超過","Past expiry"],low:["在庫不足","Low stock"],out:["在庫切れ","Out of stock"],expirySort:["期限順","Expiry date"],lowSort:["補充優先","Restock first"],nameSort:["品名順","Name"],items:["品目","Items"],expiring:["期限注意","Expiry alerts"],restock:["補充","Restock"],use:["消費","Use"],details:["詳細","Details"],edit:["編集","Edit"],remove:["削除","Delete"],discard:["廃棄","Discard"],adjust:["ロット編集","Edit lot"],lot:["ロット","Batch"],lots:["在庫ロット","Batches"],history:["履歴","History"],purchase:["補充・購入","Restock"],consume:["消費","Used"],discarded:["廃棄","Discarded"],adjusted:["調整","Adjusted"],created:["登録","Added"],edited:["編集","Edited"],deleted:["削除","Deleted"],noItems:["まだ品目がありません。登録から追加してください。","No items yet. Add your first item."],noMatches:["該当する品目はありません。","No matching items."],noShopping:["補充対象の品目はありません。","Nothing to restock."],noLots:["在庫はありません。","No stock."],noHistory:["履歴はありません。","No history."],shoppingHint:["在庫切れ、または最低在庫数以下の品目を自動表示します。","Items at or below the low-stock threshold appear automatically."],backup:["バックアップ","Backup"],export:["エクスポート","Export"],import:["復元","Restore"],privacy:["データはこのブラウザ内に保存されます。定期的にバックアップしてください。","Data is stored in this browser. Export a backup regularly."],about:["期限について","About expiry"],safety:["期限は現物の表示を確認してください。期限内でも保存状況・開封状態により品質が変化します。このアプリは安全性を判定しません。","Check the original label and storage conditions. Opening may affect quality. This app does not determine food safety."],today:["今日","Today"],days:["日後","days left"],past:["日超過","days past"],saved:["保存しました","Saved"],removed:["削除しました","Deleted"],badInput:["入力内容を確認してください。","Check your input."],missingDate:["期限日を選択してください。","Select an expiry date."],noEligible:["期限超過分は詳細から確認してください。","Review past-expiry batches in Details."],qtyError:["数量が正しくありません。","Enter a valid quantity."],limit:["現在の残量を超えています。","Quantity exceeds this batch."],storageError:["保存エラー。現在のデータを上書きせず、バックアップを確認してください。","Storage error. Check your backup before overwriting data."],conflict:["別の画面で変更されました。再読み込みしてください。","Data changed in another tab. Reload this page."],confirmDelete:["この品目と在庫ロットを削除しますか？","Delete this item and its batches?"],confirmImport:["現在のデータをバックアップ内容で置き換えますか？","Replace current data with this backup?"],badBackup:["無効なバックアップです。現在のデータは変更していません。","Invalid backup. Current data was not changed."],imported:["復元しました","Restored"],exported:["バックアップを作成しました","Backup created"],left:["残量","Remaining"],chooseLot:["消費するロットを確認してください。","Confirm which batch to use."],restockHint:["新しいロットとして登録します。","Added as a new batch."],discardHint:["廃棄した数量を入力してください。","Enter the amount discarded."],adjustHint:["現物に合わせて数量・期限を修正します。","Correct the quantity and expiry from the actual item."],unitLocked:["履歴がある品目の単位は変更できません。","Units cannot change after stock history exists."],unmarked:["期限未設定","No expiry set"],filterFood:["食品のみ","Food only"],filterDaily:["日用品のみ","Household only"]
+};
+const units=["piece","pack","bag","bottle","box","can","g","kg","ml","l","other"], cats=["food","daily","other"], kinds=["none","best","useby","otherDate"];
+const clone=x=>JSON.parse(JSON.stringify(x)), uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+const initial=()=>({schemaVersion:1,settings:{lang:"ja",theme:"dark"},items:[],lots:[],movements:[]});
+const validDate=s=>{if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s)||s<"1900-01-01"||s>"9999-12-31")return false;const n=new Date(s+"T00:00:00Z");return Number.isFinite(n.getTime())&&n.toISOString().slice(0,10)===s};
+const expiryOK=(kind,date)=>kinds.includes(kind)&&(kind==="none"?date===null:validDate(date));
+const textOK=(x,n)=>typeof x==="string"&&x.length<=n;
+const intOK=(x)=>Number.isSafeInteger(x)&&x>=0&&x<=MAX;
+function validState(s){
+ if(!s||s.schemaVersion!==1||!s.settings||!["ja","en"].includes(s.settings.lang)||!["light","dark"].includes(s.settings.theme)||!Array.isArray(s.items)||!Array.isArray(s.lots)||!Array.isArray(s.movements))return false;
+ const ids=new Set(), lids=new Set(), mids=new Set(), totals=new Map();
+ for(const i of s.items){if(!i||!textOK(i.id,100)||!i.id||ids.has(i.id)||!textOK(i.name,100)||!i.name.trim()||!units.includes(i.unit)||!textOK(i.custom,24)||(i.unit==="other"&&!i.custom.trim())||!cats.includes(i.category)||!textOK(i.place,80)||!textOK(i.memo,500)||!(i.minimum===null||intOK(i.minimum)))return false;ids.add(i.id)}
+ for(const l of s.lots){if(!l||!textOK(l.id,100)||!l.id||lids.has(l.id)||!ids.has(l.itemId)||!intOK(l.qty)||!expiryOK(l.kind,l.date)||!textOK(l.created,40))return false;lids.add(l.id);totals.set(l.itemId,(totals.get(l.itemId)||0)+l.qty)}
+ if([...totals.values()].some(n=>n>MAX))return false;
+ for(const m of s.movements){if(!m||!textOK(m.id,100)||!m.id||mids.has(m.id)||!textOK(m.itemId,100)||!textOK(m.name,100)||!["purchase","consume","discarded","adjusted","created","edited","deleted"].includes(m.type)||!intOK(m.qty)||!textOK(m.at,40))return false;mids.add(m.id)}
+ return true
+}
+let state=initial(), blocked=false, rawStored=null, loadingError=false;
+try{rawStored=localStorage.getItem(KEY);if(rawStored!==null){const s=JSON.parse(rawStored);if(!validState(s))throw Error();state=s}}catch{blocked=true;loadingError=true}
+let view="inventory", editing=null, op=null, detailId=null, noticeTimer;
+function t(k){return D[k]?.[state.settings.lang==="ja"?0:1]||k}
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+function localDay(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function days(date,today=localDay()){return Math.round((Date.parse(date+"T00:00:00Z")-Date.parse(today+"T00:00:00Z"))/86400000)}
+function parseQty(raw,allowZero=true){const s=String(raw).trim().replace(/,/g,"");if(!/^\d+(\.\d{1,2})?$/.test(s))throw Error("qtyError");const n=Math.round(Number(s)*100);if(!intOK(n)||(!allowZero&&n===0))throw Error("qtyError");return n}
+const fmt=n=>new Intl.NumberFormat(state.settings.lang==="ja"?"ja-JP":"en-US",{maximumFractionDigits:2}).format(n/100);
+const unit=i=>i.unit==="other"?i.custom:t(i.unit);
+function quantity(i,n){let u=unit(i);if(state.settings.lang==="en"&&n===100&&i.unit!=="other"){u=({piece:"pc",pack:"pack",bag:"bag",bottle:"bottle",box:"box",can:"can"})[i.unit]||u}return fmt(n)+(state.settings.lang==="ja"?"":" ")+u}
+const getItem=id=>state.items.find(i=>i.id===id), getLots=id=>state.lots.filter(l=>l.itemId===id&&l.qty>0), total=id=>getLots(id).reduce((n,l)=>n+l.qty,0);
+function needs(i){return total(i.id)<=(i.minimum??0)}
+function dateText(d){if(!d)return t("unmarked");return state.settings.lang==="ja"?d.replace(/-/g,"/"):new Intl.DateTimeFormat("en-US",{year:"numeric",month:"short",day:"numeric",timeZone:"UTC"}).format(new Date(d+"T00:00:00Z"))}
+function nearest(id){return getLots(id).filter(l=>l.date).sort((a,b)=>a.date.localeCompare(b.date))[0]||null}
+function eligible(id){return getLots(id).filter(l=>!l.date||days(l.date)>=0).sort((a,b)=>(a.date||"9999-12-31").localeCompare(b.date||"9999-12-31")||a.created.localeCompare(b.created))}
+function warning(i){const l=nearest(i.id);return l&&days(l.date)<=7}
+function dateStatus(d){if(!d)return t("unmarked");const n=days(d);if(n===0)return t("today");return state.settings.lang==="ja"?Math.abs(n)+t(n<0?"past":"days"):Math.abs(n)+" "+t(n<0?"past":"days")}
+function notice(k,error=false){clearTimeout(noticeTimer);$("notice").textContent=t(k);$("notice").classList.toggle("error",error);$("notice").hidden=false;noticeTimer=setTimeout(()=>$("notice").hidden=true,3500)}
+function commit(next,restore=false){
+ if((blocked&&!restore)||!validState(next)){notice(loadingError?"storageError":"badInput",true);return false}
+ try{if(!restore&&localStorage.getItem(KEY)!==rawStored){blocked=true;loadingError=false;updateError();return false}
+ const raw=JSON.stringify(next);localStorage.setItem(KEY,raw);rawStored=raw;state=next;blocked=false;loadingError=false;refresh();return true}catch{blocked=true;loadingError=true;updateError();return false}
+}
+function updateError(){$("storageError").hidden=!blocked;$("storageError").textContent=t(loadingError?"storageError":"conflict")}
+function record(s,i,type,qty=0){s.movements.push({id:uid(),itemId:i.id,name:i.name,type,qty,at:new Date().toISOString()})}
+function options(el,values,fallback){const old=el.value;el.replaceChildren(...values.map(k=>new Option(t(k),k)));el.value=values.includes(old)?old:fallback}
+const cal='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>';
+function makeDates(){document.querySelectorAll("[data-date]").forEach(w=>{const id=w.dataset.date;w.innerHTML='<div class="date-main"><div class="dateface"><span></span>'+cal+'</div><input type="date" id="'+id+'" min="1900-01-01" max="9999-12-31"></div><button type="button" data-clear="'+id+'" hidden>×</button>';$(id).addEventListener("input",()=>{const k=id==="expiry"?"kind":"opKind";if($(id).value&&$(k).value==="none")$(k).value="best";if(!$(id).value)$(k).value="none";drawDates()})})}
+function drawDates(){document.querySelectorAll("[data-date]").forEach(w=>{const id=w.dataset.date,v=$(id).value,p=w.querySelector(".dateface span"),b=w.querySelector("button");p.textContent=v?dateText(v):t("datePh");p.style.color=v?"var(--text)":"var(--muted)";b.hidden=!v;b.setAttribute("aria-label",t("clearDate"));$(id).setAttribute("aria-label",t("expiry"))})}
+function setLabels(){
+ document.documentElement.lang=state.settings.lang;document.documentElement.dataset.theme=state.settings.theme;
+ document.querySelector('meta[name=theme-color]').content=state.settings.theme==="dark"?"#0c1421":"#f5f7fa";
+ $("lang").textContent=state.settings.lang==="ja"?"EN":"JP";
+ $("theme").textContent=state.settings.lang==="ja"?(state.settings.theme==="dark"?"ライト":"ダーク"):(state.settings.theme==="dark"?"Light":"Dark");
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t)+(e.hasAttribute("data-required")?t("required"):e.hasAttribute("data-optional")?t("optional"):""));
+ document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+ options($("unit"),units,"piece");options($("category"),cats,"food");options($("kind"),kinds,"none");options($("opKind"),kinds,"none");
+ options($("filter"),["all","attention","expired","soon","low","filterFood","filterDaily"],"all");options($("sort"),["expirySort","lowSort","nameSort"],"expirySort");
+ $("formTitle").textContent=t(editing?"editItem":"newItem");$("saveItem").textContent=t(editing?"save":"register");drawDates();updateError()
+}
+function show(tab){view=tab;document.querySelectorAll(".page").forEach(e=>e.hidden=e.id!==tab);document.querySelectorAll("[data-tab]").forEach(b=>{const a=b.dataset.tab===tab;b.classList.toggle("active",a);b.setAttribute("aria-pressed",a)});window.scrollTo(0,0)}
+function tags(i){const n=total(i.id),l=nearest(i.id),a=[];if(l&&days(l.date)<0)a.push('<span class="tag bad">'+t("expired")+'</span>');else if(l&&days(l.date)<=7)a.push('<span class="tag warn">'+t("soon")+'</span>');if(needs(i))a.push('<span class="tag '+(n===0?"bad":"warn")+'">'+t(n===0?"out":"low")+'</span>');return a.join("")}
+function card(i){const l=nearest(i.id),n=total(i.id),id=esc(i.id);
+ return '<article class="card"><div class="row"><h3>'+esc(i.name)+'</h3><span class="small muted">'+t(i.category)+'</span></div><div class="tags">'+tags(i)+'</div><div class="amount">'+esc(quantity(i,n))+'</div><p class="muted">'+(i.place?esc(i.place)+" · ":"")+(l?t(l.kind)+" "+esc(dateText(l.date))+" · "+dateStatus(l.date):t("unmarked"))+'</p><div class="actions"><button data-act="use" data-id="'+id+'" '+(!eligible(i.id).length?"disabled":"")+'>− '+t("use")+'</button><button data-act="restock" data-id="'+id+'">＋ '+t("restock")+'</button><button data-act="detail" data-id="'+id+'">'+t("details")+'</button></div></article>'
+}
+function movementHtml(ms){return ms.length?ms.map(m=>'<div class="entry"><div class="row"><strong>'+esc(m.name)+'</strong><span>'+t(m.type)+(m.qty?" · "+fmt(m.qty):"")+'</span></div><p class="muted">'+esc(new Date(m.at).toLocaleString(state.settings.lang==="ja"?"ja-JP":"en-US"))+'</p></div>').join(""):'<p class="empty">'+t("noHistory")+'</p>'}
+function renderLists(){
+ let a=state.items.slice(),q=$("search").value.trim().toLocaleLowerCase(),f=$("filter").value,s=$("sort").value;
+ if(q)a=a.filter(i=>[i.name,i.place,i.memo,t(i.category)].some(x=>x.toLocaleLowerCase().includes(q)));
+ if(f==="attention")a=a.filter(i=>needs(i)||warning(i));
+ if(f==="expired")a=a.filter(i=>getLots(i.id).some(l=>l.date&&days(l.date)<0));
+ if(f==="soon")a=a.filter(i=>getLots(i.id).some(l=>l.date&&days(l.date)>=0&&days(l.date)<=7));
+ if(f==="low")a=a.filter(needs);if(f==="filterFood")a=a.filter(i=>i.category==="food");if(f==="filterDaily")a=a.filter(i=>i.category==="daily");
+ const byName=(a,b)=>a.name.localeCompare(b.name,state.settings.lang);
+ const byDate=(a,b)=>(nearest(a.id)?.date||"9999-12-31").localeCompare(nearest(b.id)?.date||"9999-12-31")||byName(a,b);
+ a.sort(s==="nameSort"?byName:s==="lowSort"?(a,b)=>Number(needs(b))-Number(needs(a))||byDate(a,b):byDate);
+ const shopping=state.items.filter(needs).sort((a,b)=>Number(total(a.id)>0)-Number(total(b.id)>0)||byName(a,b));
+ $("summary").innerHTML=[[state.items.length,"items"],[state.items.filter(warning).length,"expiring"],[shopping.length,"restock"]].map(([n,k])=>'<div class="stat"><strong>'+n+'</strong><span>'+t(k)+'</span></div>').join("");
+ $("list").innerHTML=a.length?a.map(card).join(""):'<div class="empty">'+t(state.items.length?"noMatches":"noItems")+'</div>';
+ $("shoppingList").innerHTML=shopping.length?shopping.map(card).join(""):'<div class="empty">'+t("noShopping")+'</div>';
+ $("recent").innerHTML=movementHtml(state.movements.slice(-20).reverse());
+}
+function refresh(){setLabels();renderLists();if($("detail").open&&detailId)renderDetail(detailId)}
+function resetForm(){editing=null;$("itemForm").reset();$("qty").value="1";$("unit").value="piece";$("category").value="food";$("kind").value="none";$("qtyWrap").hidden=false;$("expiryWrap").hidden=false;$("qty").required=true;$("unit").disabled=false;$("customUnit").disabled=false;$("cancelEdit").hidden=true;syncCustom();setLabels()}
+function syncCustom(){const b=$("unit").value==="other";$("customWrap").hidden=!b;$("customUnit").required=b&&!$("customUnit").disabled}
+function readExpiry(kindId,dateId){const k=$(kindId).value,d=$(dateId).value;if(k==="none"){if(d)throw Error("badInput");return {kind:k,date:null}}if(!validDate(d))throw Error("missingDate");return {kind:k,date:d}}
+$("itemForm").addEventListener("submit",e=>{e.preventDefault();try{
+ const n=$("name").value.trim(),u=$("unit").value,c=$("customUnit").value.trim(),p=$("place").value.trim(),m=$("memo").value.trim(),low=$("minimum").value.trim();
+ if(!n||!units.includes(u)||(u==="other"&&!c))throw Error("badInput");
+ const next=clone(state), old=editing?next.items.find(i=>i.id===editing):null;if(editing&&!old)throw Error("badInput");
+ const i={id:old?.id||uid(),name:n,unit:u,custom:u==="other"?c:"",category:$("category").value,place:p,memo:m,minimum:low===""?null:parseQty(low)};
+ if(old){Object.assign(old,i);record(next,i,"edited")}
+ else{const qty=parseQty($("qty").value),ex=readExpiry("kind","expiry");if(qty===0&&ex.date)throw Error("badInput");next.items.push(i);if(qty)next.lots.push({id:uid(),itemId:i.id,qty,...ex,created:new Date().toISOString()});record(next,i,"created",qty)}
+ if(commit(next)){resetForm();show("inventory");notice("saved")}
+ }catch(err){notice(D[err.message]?err.message:"badInput",true)}});
+function openEdit(id){const i=getItem(id);if(!i)return;if($("detail").open)$("detail").close();resetForm();editing=id;$("name").value=i.name;$("unit").value=i.unit;$("customUnit").value=i.custom;$("category").value=i.category;$("place").value=i.place;$("memo").value=i.memo;$("minimum").value=i.minimum===null?"":String(i.minimum/100);$("qtyWrap").hidden=true;$("qty").required=false;$("expiryWrap").hidden=true;const locked=state.movements.some(m=>m.itemId===id)||state.lots.some(l=>l.itemId===id);$("unit").disabled=locked;$("customUnit").disabled=locked;syncCustom();$("cancelEdit").hidden=false;setLabels();show("add")}
+function renderDetail(id){const i=getItem(id);if(!i){$("detail").close();return}const l=getLots(id).sort((a,b)=>(a.date||"9999-12-31").localeCompare(b.date||"9999-12-31")),eid=esc(id);
+ $("detailContent").innerHTML='<h2>'+esc(i.name)+'</h2><div class="amount">'+esc(quantity(i,total(id)))+'</div><p class="muted">'+esc(i.place||t("none"))+' · '+t(i.category)+'</p>'+(i.memo?'<p class="muted">'+esc(i.memo)+'</p>':'')+'<div class="actions"><button data-act="edit" data-id="'+eid+'">'+t("edit")+'</button><button class="danger" data-act="delete" data-id="'+eid+'">'+t("remove")+'</button></div><h3 style="margin-top:14px">'+t("lots")+'</h3>'+(l.length?l.map(b=>'<div class="lot"><div class="row"><strong>'+esc(quantity(i,b.qty))+'</strong><span class="muted">'+t(b.kind)+" "+esc(dateText(b.date))+'</span></div><p class="muted">'+dateStatus(b.date)+'</p><div class="actions"><button data-act="adjust" data-id="'+eid+'" data-lot="'+esc(b.id)+'">'+t("adjust")+'</button><button class="danger" data-act="discard" data-id="'+eid+'" data-lot="'+esc(b.id)+'">'+t("discard")+'</button></div></div>').join(""):'<p class="empty">'+t("noLots")+'</p>')+'<h3 style="margin-top:14px">'+t("history")+'</h3>'+movementHtml(state.movements.filter(m=>m.itemId===id).slice(-20).reverse())
+}
+function openDetail(id){detailId=id;renderDetail(id);if(!$("detail").open)$("detail").showModal()}
+function openOp(type,id,lotId){const i=getItem(id);if(!i)return;const l=state.lots.find(x=>x.id===lotId&&x.itemId===id),choices=eligible(id);if(type==="use"&&!choices.length){notice("noEligible",true);return}
+ if(["adjust","discard"].includes(type)&&(!l||l.qty===0))return;
+ op={type,id,lotId};$("opTitle").textContent=t(type);$("opName").textContent=i.name+" · "+quantity(i,total(id));$("opQty").value=type==="adjust"||type==="discard"?String(l.qty/100):type==="use"?String(Math.min(100,choices[0].qty)/100):"1";
+ $("lotSelectWrap").hidden=type!=="use";$("lotSelect").replaceChildren(...choices.map(b=>new Option(dateText(b.date)+" · "+quantity(i,b.qty),b.id)));
+ $("opExpiryWrap").hidden=!["restock","adjust"].includes(type);$("opKind").value=type==="adjust"?l.kind:"none";$("opExpiry").value=type==="adjust"?(l.date||""):"";
+ $("opHint").textContent=t({use:"chooseLot",restock:"restockHint",discard:"discardHint",adjust:"adjustHint"}[type]);drawDates();$("operation").showModal()
+}
+$("lotSelect").addEventListener("change",()=>{const l=state.lots.find(x=>x.id===$("lotSelect").value);if(l)$("opQty").value=String(Math.min(l.qty,100)/100)});
+$("opForm").addEventListener("submit",e=>{e.preventDefault();try{
+ if(!op)throw Error("badInput");const {type,id,lotId}=op,next=clone(state),i=next.items.find(x=>x.id===id);if(!i)throw Error("badInput");
+ const qty=parseQty($("opQty").value,type==="adjust");
+ if(type==="restock"){const ex=readExpiry("opKind","opExpiry");next.lots.push({id:uid(),itemId:id,qty,...ex,created:new Date().toISOString()});record(next,i,"purchase",qty)}
+ else {const l=next.lots.find(x=>x.id===(type==="use"?$("lotSelect").value:lotId)&&x.itemId===id);if(!l||!l.qty)throw Error("badInput");
+ if(type==="use"&&l.date&&days(l.date)<0)throw Error("noEligible");
+ if(type==="adjust"){const ex=readExpiry("opKind","opExpiry");l.qty=qty;Object.assign(l,ex);record(next,i,"adjusted",qty)}
+ else {if(qty>l.qty)throw Error("limit");l.qty-=qty;record(next,i,type==="use"?"consume":"discarded",qty)}}
+ if(commit(next)){$("operation").close();if($("detail").open)renderDetail(id);notice("saved")}
+ }catch(err){notice(D[err.message]?err.message:"badInput",true)}});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.tab){if(b.dataset.tab==="add"&&view!=="add")resetForm();show(b.dataset.tab)}
+ if(b.dataset.close)$(b.dataset.close).close();
+ if(b.dataset.clear){const id=b.dataset.clear;$(id).value="";$(id==="expiry"?"kind":"opKind").value="none";drawDates()}
+ const act=b.dataset.act,id=b.dataset.id;
+ if(act==="detail")openDetail(id);else if(act==="edit")openEdit(id);else if(["use","restock","adjust","discard"].includes(act))openOp(act,id,b.dataset.lot);
+ else if(act==="delete"){const i=getItem(id);if(i&&confirm(t("confirmDelete"))){const next=clone(state);record(next,i,"deleted",total(id));next.items=next.items.filter(x=>x.id!==id);next.lots=next.lots.filter(x=>x.itemId!==id);if(commit(next)){if($("detail").open)$("detail").close();notice("removed")}}}
+});
+$("cancelEdit").onclick=()=>{resetForm();show("inventory")};
+$("unit").onchange=syncCustom;
+["kind","opKind"].forEach(id=>$(id).onchange=()=>{if($(id).value==="none")$(id==="kind"?"expiry":"opExpiry").value="";drawDates()});
+["search","filter","sort"].forEach(id=>$(id).addEventListener("input",renderLists));
+$("lang").onclick=()=>{const n=clone(state);n.settings.lang=n.settings.lang==="ja"?"en":"ja";commit(n)};
+$("theme").onclick=()=>{const n=clone(state);n.settings.theme=n.settings.theme==="dark"?"light":"dark";commit(n)};
+function stamp(){const d=new Date();return localDay()+"-"+[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,"0")).join("")}
+$("export").onclick=()=>{try{let value=blocked&&loadingError&&rawStored!==null?rawStored:JSON.stringify({app:"STOCK OS",version:"1.0.0",data:state},null,2);const a=document.createElement("a"),u=URL.createObjectURL(new Blob([value],{type:"application/json"}));a.href=u;a.download="stock-os-backup-"+stamp()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);notice("exported")}catch{notice("storageError",true)}};
+$("import").onclick=()=>$("file").click();
+$("file").onchange=async()=>{const f=$("file").files[0];$("file").value="";if(!f)return;try{const o=JSON.parse(await f.text()),n=o?.app==="STOCK OS"?o.data:o;if(!validState(n))throw Error();if(confirm(t("confirmImport"))&&commit(n,true)){resetForm();show("inventory");notice("imported")}}catch{notice("badBackup",true)}};
+window.addEventListener("storage",e=>{if(e.key===KEY||e.key===null){if(e.newValue!==rawStored){blocked=true;loadingError=false;updateError()}}});
+let lastDay=localDay();function updateDay(){if(lastDay!==localDay()){lastDay=localDay();renderLists();if($("detail").open&&detailId)renderDetail(detailId)}}
+window.addEventListener("focus",updateDay);document.addEventListener("visibilitychange",updateDay);setInterval(updateDay,30000);
+makeDates();resetForm();show("inventory");refresh();
+</script>
+</body>
+</html>
