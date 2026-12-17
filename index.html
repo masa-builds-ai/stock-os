@@ -64,7 +64,7 @@ footer{text-align:center;font-size:12px;line-height:1.5;color:var(--muted);margi
 </head>
 <body>
 <main>
-<header><div><h1>STOCK OS</h1><p class="subtitle" data-t="subtitle"></p><p class="version">v1.0.2</p></div><div class="switches"><button id="lang" class="pill" type="button"></button><button id="theme" class="pill" type="button"></button></div></header>
+<header><div><h1>STOCK OS</h1><p class="subtitle" data-t="subtitle"></p><p class="version">v1.0.3</p></div><div class="switches"><button id="lang" class="pill" type="button"></button><button id="theme" class="pill" type="button"></button></div></header>
 <nav aria-label="Navigation"><button data-tab="add" data-t="add"></button><button data-tab="inventory" data-t="inventory"></button><button data-tab="shopping" data-t="shopping"></button><button data-tab="settings" data-t="settings"></button></nav>
 <div id="notice" class="notice" role="status" hidden></div><div id="storageError" class="notice error" role="alert" hidden></div>
 <div id="inventory" class="page" hidden>
@@ -95,7 +95,7 @@ footer{text-align:center;font-size:12px;line-height:1.5;color:var(--muted);margi
 <section><h2 data-t="about"></h2><p class="muted" data-t="safety"></p></section>
 <section><h2 data-t="history"></h2><div id="recent"></div></section>
 </div>
-<footer><div>100 Days of Building</div><div>Build. Learn. Repeat.</div></footer>
+<footer><div>Built on iPhone</div><div>100 Days of Building — DAY 18</div><div>Build. Learn. Repeat.</div></footer>
 </main>
 <dialog id="detail"><div id="detailContent"></div><button type="button" data-close="detail" data-t="close" style="width:100%;margin-top:10px"></button></dialog>
 <dialog id="operation"><form id="opForm">
@@ -242,7 +242,7 @@ $("unit").onchange=syncCustom;
 $("lang").onclick=()=>{const n=clone(state);n.settings.lang=n.settings.lang==="ja"?"en":"ja";commit(n)};
 $("theme").onclick=()=>{const n=clone(state);n.settings.theme=n.settings.theme==="dark"?"light":"dark";commit(n)};
 function stamp(){const d=new Date();return localDay()+"-"+[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,"0")).join("")}
-$("export").onclick=()=>{try{let value=blocked&&loadingError&&rawStored!==null?rawStored:JSON.stringify({app:"STOCK OS",version:"1.0.2",data:state},null,2);const a=document.createElement("a"),u=URL.createObjectURL(new Blob([value],{type:"application/json"}));a.href=u;a.download="stock-os-backup-"+stamp()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);notice("exported")}catch{notice("storageError",true)}};
+$("export").onclick=()=>{try{let value=blocked&&loadingError&&rawStored!==null?rawStored:JSON.stringify({app:"STOCK OS",version:"1.0.3",data:state},null,2);const a=document.createElement("a"),u=URL.createObjectURL(new Blob([value],{type:"application/json"}));a.href=u;a.download="stock-os-backup-"+stamp()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);notice("exported")}catch{notice("storageError",true)}};
 $("import").onclick=()=>$("file").click();
 $("file").onchange=async()=>{const f=$("file").files[0];$("file").value="";if(!f)return;try{const o=JSON.parse(await f.text()),n=o?.app==="STOCK OS"?o.data:o;if(!validState(n))throw Error();if(confirm(t("confirmImport"))&&commit(n,true)){resetForm();show("inventory");notice("imported")}}catch{notice("badBackup",true)}};
 window.addEventListener("storage",e=>{if(e.key===KEY||e.key===null){if(e.newValue!==rawStored){blocked=true;loadingError=false;updateError()}}});
